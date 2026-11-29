@@ -65,46 +65,127 @@ function loadHomeHitokoto() {
   );
 }
 
+// 展开面板与触发按钮之间的间距,和样式里的 top 偏移保持一致。
+const PANEL_GAP = 12;
+const PANEL_MIN_HEIGHT = 96;
+const PANEL_MAX_HEIGHT = 384;
+const PANEL_CLOSE_DELAY = 240;
+
+// 桌面端面板锚定在按钮下方,高度取「屏幕剩余空间」与上限的较小值:
+// 这样非 16:9、窗口很矮时也不会溢出视口,长诗词改为面板内滚动。
+// 窄屏(≤720px)改用样式里的底部浮层,不依赖这里的计算。
+function panelMaxHeight(wrap: HTMLElement) {
+  const wrapBottom = wrap.getBoundingClientRect().bottom;
+  const available = window.innerHeight - wrapBottom - PANEL_GAP;
+  return Math.max(
+    PANEL_MIN_HEIGHT,
+    Math.round(Math.min(PANEL_MAX_HEIGHT, available)),
+  );
+}
+
 function initHitokotoDetail() {
   const trigger = document.querySelector<HTMLButtonElement>(".home-hitokoto");
   const detail = document.querySelector<HTMLElement>("#hitokoto-detail");
-  if (!trigger || !detail || trigger.dataset.detailReady === "true") return;
+  const wrap = trigger?.parentElement;
+  if (!trigger || !detail || !wrap || trigger.dataset.detailReady === "true")
+    return;
 
   trigger.dataset.detailReady = "true";
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  let closeTimer = 0;
 
   detail.hidden = true;
   detail.removeAttribute("data-state");
   detail.setAttribute("aria-hidden", "true");
 
-  const toggleDetail = () => {
-    const expanded = trigger.getAttribute("aria-expanded") === "true";
-    if (expanded) {
-      trigger.setAttribute("aria-expanded", "false");
-      detail.dataset.state = "closing";
-      detail.setAttribute("aria-hidden", "true");
+  const syncPanelHeight = () => {
+    detail.style.setProperty(
+      "--hitokoto-panel-max",
+      `${panelMaxHeight(wrap)}px`,
+    );
+  };
 
-      const onEnd = (event: TransitionEvent) => {
-        if (event.target !== detail || event.propertyName !== "opacity") return;
-        if (detail.dataset.state === "closing") {
-          detail.hidden = true;
-          detail.removeAttribute("data-state");
-        }
-        detail.removeEventListener("transitionend", onEnd);
-      };
-
-      detail.addEventListener("transitionend", onEnd);
-      return;
-    }
-
-    trigger.setAttribute("aria-expanded", "true");
+  const openDetail = () => {
+    window.clearTimeout(closeTimer);
+    syncPanelHeight();
     detail.hidden = false;
+    detail.scrollTop = 0;
     detail.setAttribute("aria-hidden", "false");
+    trigger.setAttribute("aria-expanded", "true");
     requestAnimationFrame(() => {
       detail.dataset.state = "open";
     });
   };
 
-  trigger.addEventListener("click", toggleDetail);
+  const closeDetail = (restoreFocus = false) => {
+    const focusInside = detail.contains(document.activeElement);
+    window.clearTimeout(closeTimer);
+    trigger.setAttribute("aria-expanded", "false");
+    detail.dataset.state = "closing";
+    detail.setAttribute("aria-hidden", "true");
+    closeTimer = window.setTimeout(() => {
+      detail.hidden = true;
+      detail.removeAttribute("data-state");
+    }, PANEL_CLOSE_DELAY);
+    if (restoreFocus || focusInside) trigger.focus();
+  };
+
+  trigger.addEventListener(
+    "click",
+    () => {
+      if (trigger.getAttribute("aria-expanded") === "true") {
+        closeDetail();
+        return;
+      }
+      openDetail();
+    },
+    { signal },
+  );
+
+  // 手机上浮层可能盖住触发按钮,面板内的关闭按钮保证随时可收起。
+  detail
+    .querySelector<HTMLButtonElement>("[data-hitokoto-close]")
+    ?.addEventListener("click", () => closeDetail(true), { signal });
+
+  // 点击面板外部收起,手机上尤其需要:面板盖住文章列表时点一下即可关闭。
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (!detail.isConnected) return;
+      if (trigger.getAttribute("aria-expanded") !== "true") return;
+      const target = event.target as Node | null;
+      if (!target || detail.contains(target) || trigger.contains(target))
+        return;
+      closeDetail();
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape") return;
+      if (trigger.getAttribute("aria-expanded") !== "true") return;
+      closeDetail(true);
+    },
+    { signal },
+  );
+
+  // 旋转屏幕、缩放窗口后重新计算可用高度。
+  const onViewportChange = () => {
+    if (trigger.getAttribute("aria-expanded") !== "true") return;
+    syncPanelHeight();
+  };
+  window.addEventListener("resize", onViewportChange, { signal });
+  window.visualViewport?.addEventListener("resize", onViewportChange, {
+    signal,
+  });
+
+  document.addEventListener("astro:before-swap", () => controller.abort(), {
+    signal,
+  });
 }
 
 export function initHomePage() {

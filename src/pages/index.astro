@@ -54,6 +54,14 @@ const posts = (await getCollection("blog")).sort(
             hidden
           >
             <p class="hitokoto-detail-title">诗词详情</p>
+            <button
+              class="hitokoto-detail-close"
+              type="button"
+              aria-label="关闭诗词详情"
+              data-hitokoto-close
+            >
+              <span aria-hidden="true">×</span>
+            </button>
             <p id="hitokoto-detail-origin">等待加载...</p>
             <pre id="hitokoto-detail-content"></pre>
             <p id="hitokoto-detail-translate"></p>
@@ -198,12 +206,14 @@ const posts = (await getCollection("blog")).sort(
   }
   .hitokoto-detail {
     position: absolute;
-    top: 0;
-    left: calc(100% + 1rem);
-    width: min(24rem, calc(100vw - 4rem));
+    top: calc(100% + 0.65rem);
+    right: 0;
+    z-index: 5;
+    width: min(24rem, calc(100vw - 2rem));
     box-sizing: border-box;
     padding: 0.9rem 1rem;
     border-radius: 18px;
+    border: 1px solid var(--outline);
     background: var(--surface-container);
     box-shadow:
       0 1px 2px rgba(32, 48, 32, 0.08),
@@ -211,32 +221,63 @@ const posts = (await getCollection("blog")).sort(
     cursor: auto;
     min-width: 0;
     overflow: hidden;
-    transform-origin: top left;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    transform-origin: top right;
     transition:
       opacity 0.22s ease,
       transform 0.22s ease,
       max-height 0.22s ease;
     max-height: 0;
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    transform: translateY(-6px) scale(0.98);
     pointer-events: none;
   }
   .hitokoto-detail[data-state="open"] {
-    max-height: 24rem;
+    max-height: var(--hitokoto-panel-max, 24rem);
+    overflow-y: auto;
     opacity: 1;
     transform: translateY(0) scale(1);
     pointer-events: auto;
   }
   .hitokoto-detail[data-state="closing"] {
-    max-height: 24rem;
+    max-height: var(--hitokoto-panel-max, 24rem);
+    overflow-y: auto;
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    transform: translateY(-6px) scale(0.98);
   }
   .hitokoto-detail-title {
     margin: 0 0 0.35rem;
+    padding-right: 1.6rem;
     color: var(--primary);
     font-size: 0.85rem;
     font-weight: 700;
+  }
+  .hitokoto-detail-close {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(var(--gray));
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+  .hitokoto-detail-close:hover,
+  .hitokoto-detail-close:focus-visible {
+    background: var(--state-layer);
+    color: rgb(var(--black));
   }
   .hitokoto-detail p {
     margin: 0;
@@ -387,9 +428,23 @@ const posts = (await getCollection("blog")).sort(
       text-align: left;
     }
     .hitokoto-detail {
-      position: static;
-      width: 100%;
-      margin-top: 0.75rem;
+      position: fixed;
+      top: auto;
+      right: 0.5rem;
+      bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+      left: 0.5rem;
+      width: auto;
+      border-radius: 20px;
+      transform-origin: bottom center;
+      transform: translateY(10px) scale(0.98);
+    }
+    .hitokoto-detail[data-state="open"] {
+      max-height: min(70dvh, 24rem);
+      transform: translateY(0) scale(1);
+    }
+    .hitokoto-detail[data-state="closing"] {
+      max-height: min(70dvh, 24rem);
+      transform: translateY(10px) scale(0.98);
     }
   }
 </style>
