@@ -67,19 +67,38 @@ function loadHomeHitokoto() {
 
 // 展开面板与触发按钮之间的间距,和样式里的 top 偏移保持一致。
 const PANEL_GAP = 12;
+// 按钮右侧与面板之间的间距,和样式里的 left 偏移保持一致。
+const PANEL_SIDE_GAP = 16;
 const PANEL_MIN_HEIGHT = 96;
 const PANEL_MAX_HEIGHT = 384;
 const PANEL_CLOSE_DELAY = 240;
+const PHONE_QUERY = "(max-width: 720px)";
 
-// 桌面端面板锚定在按钮下方,高度取「屏幕剩余空间」与上限的较小值:
+// 决定面板展开方向与高度:按钮右侧空间足够时贴在右边展开(与最初布局一致),
+// 否则改为从按钮下方展开;两种方向都把高度限制在视口剩余空间内,
 // 这样非 16:9、窗口很矮时也不会溢出视口,长诗词改为面板内滚动。
 // 窄屏(≤720px)改用样式里的底部浮层,不依赖这里的计算。
-function panelMaxHeight(wrap: HTMLElement) {
-  const wrapBottom = wrap.getBoundingClientRect().bottom;
-  const available = window.innerHeight - wrapBottom - PANEL_GAP;
-  return Math.max(
-    PANEL_MIN_HEIGHT,
-    Math.round(Math.min(PANEL_MAX_HEIGHT, available)),
+function syncPanelPlacement(wrap: HTMLElement, detail: HTMLElement) {
+  if (window.matchMedia(PHONE_QUERY).matches) {
+    delete detail.dataset.side;
+    detail.style.removeProperty("--hitokoto-panel-max");
+    return;
+  }
+
+  const wrapRect = wrap.getBoundingClientRect();
+  const fitsRight =
+    window.innerWidth - wrapRect.right - PANEL_SIDE_GAP >= detail.offsetWidth;
+  const available = fitsRight
+    ? window.innerHeight - wrapRect.top - PANEL_GAP
+    : window.innerHeight - wrapRect.bottom - PANEL_GAP;
+
+  detail.dataset.side = fitsRight ? "right" : "below";
+  detail.style.setProperty(
+    "--hitokoto-panel-max",
+    `${Math.max(
+      PANEL_MIN_HEIGHT,
+      Math.round(Math.min(PANEL_MAX_HEIGHT, available)),
+    )}px`,
   );
 }
 
@@ -100,17 +119,10 @@ function initHitokotoDetail() {
   detail.removeAttribute("data-state");
   detail.setAttribute("aria-hidden", "true");
 
-  const syncPanelHeight = () => {
-    detail.style.setProperty(
-      "--hitokoto-panel-max",
-      `${panelMaxHeight(wrap)}px`,
-    );
-  };
-
   const openDetail = () => {
     window.clearTimeout(closeTimer);
-    syncPanelHeight();
     detail.hidden = false;
+    syncPanelPlacement(wrap, detail);
     detail.scrollTop = 0;
     detail.setAttribute("aria-hidden", "false");
     trigger.setAttribute("aria-expanded", "true");
@@ -173,10 +185,10 @@ function initHitokotoDetail() {
     { signal },
   );
 
-  // 旋转屏幕、缩放窗口后重新计算可用高度。
+  // 旋转屏幕、缩放窗口后重新计算展开方向与可用高度。
   const onViewportChange = () => {
     if (trigger.getAttribute("aria-expanded") !== "true") return;
-    syncPanelHeight();
+    syncPanelPlacement(wrap, detail);
   };
   window.addEventListener("resize", onViewportChange, { signal });
   window.visualViewport?.addEventListener("resize", onViewportChange, {

@@ -205,6 +205,10 @@ const posts = (await getCollection("blog")).sort(
     white-space: nowrap;
   }
   .hitokoto-detail {
+    /* 宽屏右侧空间足够时贴按钮右边展开(与最初布局一致),否则在下方展开;
+       两种方向共用一套进入动画,由 --hitokoto-enter-x/y 控制。 */
+    --hitokoto-enter-x: 0px;
+    --hitokoto-enter-y: -6px;
     position: absolute;
     top: calc(100% + 0.65rem);
     right: 0;
@@ -230,21 +234,32 @@ const posts = (await getCollection("blog")).sort(
       max-height 0.22s ease;
     max-height: 0;
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+    transform: translate(var(--hitokoto-enter-x), var(--hitokoto-enter-y))
+      scale(0.98);
     pointer-events: none;
+  }
+  /* 按钮右侧空间足够时的展开方向。 */
+  .hitokoto-detail[data-side="right"] {
+    top: 0;
+    right: auto;
+    left: calc(100% + 1rem);
+    --hitokoto-enter-x: -8px;
+    --hitokoto-enter-y: 0px;
+    transform-origin: top left;
   }
   .hitokoto-detail[data-state="open"] {
     max-height: var(--hitokoto-panel-max, 24rem);
     overflow-y: auto;
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate(0, 0) scale(1);
     pointer-events: auto;
   }
   .hitokoto-detail[data-state="closing"] {
     max-height: var(--hitokoto-panel-max, 24rem);
     overflow-y: auto;
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+    transform: translate(var(--hitokoto-enter-x), var(--hitokoto-enter-y))
+      scale(0.98);
   }
   .hitokoto-detail-title {
     margin: 0 0 0.35rem;
@@ -427,7 +442,9 @@ const posts = (await getCollection("blog")).sort(
     .home-hitokoto .hitokoto-source {
       text-align: left;
     }
-    .hitokoto-detail {
+    /* 手机上不论脚本算出的方向如何,一律用底部浮层。 */
+    .hitokoto-detail,
+    .hitokoto-detail[data-side] {
       position: fixed;
       top: auto;
       right: 0.5rem;
@@ -435,6 +452,8 @@ const posts = (await getCollection("blog")).sort(
       left: 0.5rem;
       width: auto;
       border-radius: 20px;
+      --hitokoto-enter-x: 0px;
+      --hitokoto-enter-y: 10px;
       transform-origin: bottom center;
       transform: translateY(10px) scale(0.98);
     }
