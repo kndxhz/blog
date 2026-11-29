@@ -4,6 +4,8 @@ import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 import Header from "../components/Header.astro";
+import chevronLeftIcon from "bootstrap-icons/icons/chevron-left.svg?raw";
+import chevronRightIcon from "bootstrap-icons/icons/chevron-right.svg?raw";
 import { ClientRouter } from "astro:transitions";
 
 type Props = CollectionEntry<"blog">["data"] & { slug: string };
@@ -37,7 +39,7 @@ const articleImage = new URL("/site-icon.webp", Astro.site ?? Astro.url.origin).
     <ClientRouter />
     <style>
       main {
-        width: min(100%, 980px);
+        width: min(100%, 1296px);
         margin: 0 auto;
         box-sizing: border-box;
       }
@@ -123,6 +125,7 @@ const articleImage = new URL("/site-icon.webp", Astro.site ?? Astro.url.origin).
   <body>
     <script>
       import "../scripts/articleComments";
+      import "../scripts/articleToc";
       import "../scripts/codeHighlight";
       import "../scripts/articleImageZoom";
       import "../scripts/codeBlockCopy";
@@ -131,48 +134,86 @@ const articleImage = new URL("/site-icon.webp", Astro.site ?? Astro.url.origin).
     <Header />
     <main transition:animate="fade">
       <article>
-        <div class="prose">
-          <div class="title">
-            <div class="date">
-              <FormattedDate date={pubDate} />
-              {
-                updatedDate && (
-                  <span class="last-updated-on">
-                    上次更新在 <FormattedDate date={updatedDate} />
-                  </span>
-                )
-              }
+        <div class="post-layout">
+          <aside
+            class="post-toc"
+            data-post-toc
+            aria-label="目录"
+            hidden
+          >
+            <div class="post-toc-head">
+              <p class="post-toc-title">目录</p>
+              <button
+                class="post-toc-toggle"
+                type="button"
+                data-post-toc-toggle
+                aria-expanded="true"
+                aria-controls="post-toc-nav"
+                aria-label="收起目录"
+                title="收起目录"
+              >
+                <span
+                  class="post-toc-icon post-toc-icon-collapse"
+                  aria-hidden="true"
+                  set:html={chevronLeftIcon}
+                />
+                <span
+                  class="post-toc-icon post-toc-icon-expand"
+                  aria-hidden="true"
+                  set:html={chevronRightIcon}
+                />
+              </button>
             </div>
-            <h1 transition:name={`post-title-${slug}`}>{title}</h1>
-            <p class="description">{description}</p>
-            <div class="tag-list tags" aria-label={`标签: ${tags.join(", ")}`}>
-              {tags.map((tag) => <span class="tag-chip">{tag}</span>)}
-            </div>
-          </div>
-          <slot />
-          <aside class="post-license" aria-label="文章许可声明">
-            <p>
-              若无特殊声明，本站点所有文章使用<a
-                href="https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans"
-                target="_blank"
-                rel="noopener noreferrer"
-                >知识共享署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC
-                BY-NC-SA 4.0）</a
-              >授权
-            </p>
-            <p>
-              本文链接：<a href={articleUrl}>{articleUrl}</a>
-            </p>
+            <nav
+              class="post-toc-nav"
+              id="post-toc-nav"
+              data-post-toc-nav
+              aria-label="文章目录"
+            ></nav>
           </aside>
-          <section class="post-comments" aria-label="评论">
-            <div
-              data-artalk-comments
-              data-page-key={articlePath}
-              data-page-title={title}
-            >
-              <span class="artalk-pv-count">评论加载中...</span>
+          <div class="prose">
+            <div class="title">
+              <div class="date">
+                <FormattedDate date={pubDate} />
+                {
+                  updatedDate && (
+                    <span class="last-updated-on">
+                      上次更新在 <FormattedDate date={updatedDate} />
+                    </span>
+                  )
+                }
+              </div>
+              <h1 transition:name={`post-title-${slug}`}>{title}</h1>
+              <p class="description">{description}</p>
+              <div class="tag-list tags" aria-label={`标签: ${tags.join(", ")}`}>
+                {tags.map((tag) => <span class="tag-chip">{tag}</span>)}
+              </div>
             </div>
-          </section>
+            <slot />
+            <aside class="post-license" aria-label="文章许可声明">
+              <p>
+                若无特殊声明，本站点所有文章使用<a
+                  href="https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.zh-hans"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >知识共享署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC
+                  BY-NC-SA 4.0）</a
+                >授权
+              </p>
+              <p>
+                本文链接：<a href={articleUrl}>{articleUrl}</a>
+              </p>
+            </aside>
+            <section class="post-comments" aria-label="评论">
+              <div
+                data-artalk-comments
+                data-page-key={articlePath}
+                data-page-title={title}
+              >
+                <span class="artalk-pv-count">评论加载中...</span>
+              </div>
+            </section>
+          </div>
         </div>
       </article>
     </main>

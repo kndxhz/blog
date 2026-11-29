@@ -1286,3 +1286,185 @@ html.sidebar-collapsed body > header .internal-links a::before {
   /* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
   white-space: nowrap;
 }
+
+/* 目录(文章页):宽屏常驻在正文左侧,窄屏折叠成正文上方的一行,由脚本填内容。 */
+      .post-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+      }
+      .post-toc {
+        min-width: 0;
+        border: 1px solid var(--outline);
+        border-radius: 18px;
+        background: var(--surface-container);
+        box-shadow: 0 1px 2px rgba(32, 48, 32, 0.05);
+      }
+      .post-toc[hidden] {
+        display: none !important;
+      }
+      .post-toc-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.5rem 0.5rem 0.5rem 0.9rem;
+      }
+      .post-toc-title {
+        margin: 0;
+        color: rgb(var(--black));
+        font-size: 0.88rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .post-toc-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.9rem;
+        height: 1.9rem;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: rgb(var(--gray));
+        cursor: pointer;
+        transition:
+          background-color 0.16s ease,
+          color 0.16s ease;
+      }
+      .post-toc-toggle:hover,
+      .post-toc-toggle:focus-visible {
+        background: var(--state-layer);
+        color: rgb(var(--black));
+      }
+      .post-toc-toggle svg {
+        width: 1rem;
+        height: 1rem;
+      }
+      .post-toc-icon-expand {
+        display: none;
+      }
+      html.toc-collapsed .post-toc-icon-collapse {
+        display: none;
+      }
+      html.toc-collapsed .post-toc-icon-expand {
+        display: inline-flex;
+      }
+.post-toc-nav {
+        max-height: min(60vh, 24rem);
+        padding: 0 0.5rem 0.6rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+      html.toc-collapsed .post-toc-nav {
+        display: none;
+      }
+      .post-toc-list,
+      .post-toc-sublist {
+        display: flex;
+        flex-direction: column;
+        gap: 0.12rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .post-toc-item {
+        min-width: 0;
+      }
+      /* 树状引导线:一级标题是圆点,二级标题由竖线加一段横枝连到文字。 */
+      .post-toc-sublist {
+        margin: 0.1rem 0 0.15rem 0.36rem;
+        padding-left: 0.9rem;
+        border-left: 1px solid rgba(var(--gray), 0.35);
+      }
+      .post-toc-nav a {
+        position: relative;
+        display: block;
+        padding: 0.3rem 0.55rem 0.3rem 1.1rem;
+        border-radius: 10px;
+        color: rgb(var(--gray-dark));
+        font-size: 0.84rem;
+        line-height: 1.45;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition:
+          background-color 0.16s ease,
+          color 0.16s ease;
+      }
+      .post-toc-item-h3 > a {
+        padding-left: 0.45rem;
+        font-size: 0.8rem;
+      }
+      .post-toc-item-h2 > a::before,
+      .post-toc-item-h3 > a::before {
+        content: "";
+        position: absolute;
+        background: rgba(var(--gray), 0.55);
+      }
+      .post-toc-item-h2 > a::before {
+        top: 50%;
+        left: 0.2rem;
+        width: 5px;
+        height: 5px;
+        margin-top: -2.5px;
+        border-radius: 50%;
+      }
+      .post-toc-item-h3 > a::before {
+        top: 50%;
+        left: -0.9rem;
+        width: 1.05rem;
+        height: 1px;
+      }
+      .post-toc-item-h2 > a[aria-current="true"]::before {
+        background: var(--on-primary-container);
+      }
+      .post-toc-nav a:hover,
+      .post-toc-nav a:focus-visible {
+        background: var(--state-layer);
+        color: rgb(var(--black));
+        text-decoration: none;
+      }
+      .post-toc-nav a[aria-current="true"] {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+        font-weight: 600;
+      }
+@media (min-width: 1536px) {
+        /* 三列对称布局:左右各留一等分空白,正文始终落在容器的正中。 */
+        .post-layout {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(0, 1fr);
+          gap: 1.25rem;
+          align-items: start;
+        }
+        .post-toc {
+          grid-column: 1;
+          grid-row: 1;
+          justify-self: end;
+          width: min(216px, 100%);
+          position: sticky;
+          top: 2rem;
+          display: flex;
+          flex-direction: column;
+          max-height: calc(100vh - 4rem);
+          overflow: hidden;
+        }
+        .post-toc-nav {
+          flex: 1 1 auto;
+          max-height: none;
+        }
+        html.toc-collapsed .post-toc {
+          width: 52px;
+        }
+        html.toc-collapsed .post-toc-head {
+          justify-content: center;
+          padding: 0.5rem;
+        }
+        html.toc-collapsed .post-toc-title {
+          display: none;
+        }
+        html.toc-empty .post-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
