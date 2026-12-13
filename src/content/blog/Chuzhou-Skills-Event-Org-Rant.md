@@ -34,17 +34,17 @@ pubDate: "2026-11-29"
 裁判还是从我电脑插移动硬盘拷了一份kali给我队友的备用电脑，花了点时间，因此为我们加时了5分钟（实际上花的时间比五分钟要长）
 ### 理论题
 
-![image](https://blog-image.cn-sy1.rains3.com/AgACAgEAAxkBAAIBnWsMMdGVBMqj_zyArWFfMpHaoCm8AAJ2DWsbVHhhRHaj9gEjWDCCAQADAgADeQADPQQ.webp)
+![image](https://blog-image.cn-nb2.rains3.com/AgACAgEAAxkBAAIBnWsMMdGVBMqj_zyArWFfMpHaoCm8AAJ2DWsbVHhhRHaj9gEjWDCCAQADAgADeQADPQQ.webp)
 给我们的规程中，竞赛内容明显不包含理论题阶段，可还是有理论题  
 没办法，我们只能硬着头皮做
 ### volatility3没有pdb
 [volatility](https://github.com/volatilityfoundation/volatility3)是一个内存分析工具，它的运行明确需要Symbol Tables 符号表，也就是pdb  
 一般情况下，pdb由volatility从网络上下载，但是很明显比赛环境不联网  
 那么按照常理来说，volatility也在README提供了链接，可以手动下载符号表放到`volatility3/symbols`目录，即可离线使用  
-![image](https://blog-image.cn-sy1.rains3.com/AgACAgEAAxkBAAIBoGsMM4Q3SBzm9nTjTB49GZK52HslAAJ6DWsbVHhhRB92I2DR6m_xAQADAgADeQADPQQ.webp)
+![image](https://blog-image.cn-nb2.rains3.com/AgACAgEAAxkBAAIBoGsMM4Q3SBzm9nTjTB49GZK52HslAAJ6DWsbVHhhRB92I2DR6m_xAQADAgADeQADPQQ.webp)
 那么想必你也猜到了，没错，主办方没有配置，就只是装了volatility就万事大吉了  
 我们使用的时候便报错：找不到符号表，因为没网也就没办法在线下载（以下是我自己的复现）
-![image](https://blog-image.cn-sy1.rains3.com/AgACAgEAAxkBAAIBk2sMEkCAywqwrjDed02PqEkQ8_ZzAAJpDWsbVHhhRJ45dR2by2I8AQADAgADdwADPQQ.webp)
+![image](https://blog-image.cn-nb2.rains3.com/AgACAgEAAxkBAAIBk2sMEkCAywqwrjDed02PqEkQ8_ZzAAJpDWsbVHhhRJ45dR2by2I8AQADAgADdwADPQQ.webp)
 在联网或者手动下载pdb放到对应目录之后，报错便消失，可以正常使用
 #### 请求裁判帮助
 我们立刻举手，裁判一看，说“我们的环境都是没问题的，应该是你自己命令参数打错了”  
@@ -53,9 +53,9 @@ pubDate: "2026-11-29"
 ### kali虚拟机没有内网
 **最逆天的事情来了，kali虚拟机竟然不通内网？？？？？**  
 **ping任何除了127的ip都ping不通，靶机也无法访问，这渗透个蛋啊**（以下是我自己通过NetworkManager配置文件的复现，现场什么问题除了他们谁也不知道）
-![image](https://blog-image.cn-sy1.rains3.com/AgACAgEAAxkBAAIBlmsMFrRHmFlJFK3zspUjQq4uPZmfAAJsDWsbVHhhRKULfynFhkI0AQADAgADdwADPQQ.webp)
-![image](https://blog-image.cn-sy1.rains3.com/AgACAgEAAxkBAAIBl2sMFrSrvbiadC27keXZBzEgzoWrAAJuDWsbVHhhRPNo1xQAAa-VvgEAAwIAA3cAAz0E.webp)
-![image](https://blog-image.cn-sy1.rains3.com/AgACAgEAAxkBAAIBmGsMFrSTrN-YeIdqPGxZTMB7tYSGAAJtDWsbVHhhRLg5nAZONGUtAQADAgADeAADPQQ.webp)
+![image](https://blog-image.cn-nb2.rains3.com/AgACAgEAAxkBAAIBlmsMFrRHmFlJFK3zspUjQq4uPZmfAAJsDWsbVHhhRKULfynFhkI0AQADAgADdwADPQQ.webp)
+![image](https://blog-image.cn-nb2.rains3.com/AgACAgEAAxkBAAIBl2sMFrSrvbiadC27keXZBzEgzoWrAAJuDWsbVHhhRPNo1xQAAa-VvgEAAwIAA3cAAz0E.webp)
+![image](https://blog-image.cn-nb2.rains3.com/AgACAgEAAxkBAAIBmGsMFrSTrN-YeIdqPGxZTMB7tYSGAAJtDWsbVHhhRLg5nAZONGUtAQADAgADeAADPQQ.webp)
 #### 呼叫裁判
 就这个致命性问题，我再次再次呼叫了裁判，裁判却说“我们环境都是一样的，一定是你改了什么东西”  
 可我没有改任何东西（我™闲得蛋疼好好的改你虚拟机网络干啥），而且同市其他队有相当一部分是混子（就是纯玩的，啥都不会），我学校的另一个队就是的，所以他们遇不到这个问题，可我是认真想拿成绩的啊  

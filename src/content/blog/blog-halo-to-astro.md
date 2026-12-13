@@ -151,8 +151,8 @@ echo "Deploy finished"
 因此，我又想出了一个解决方案：使用 telegram 机器人实现自动图片转WebP，然后自动上传到雨云存储桶。  
 当然了，这个机器人也是开源的，即 https://github.com/kndxhz/telegram-img2s3-bot  
 使用效果如下：  
-![image](https://blog-image.cn-sy1.rains3.com/AgACAgEAAxkBAAIBfGp96uv6O6IT1pITVyOEYHr9wm0aAAKuDGsb3zDwR8HoS7HzHPDxAQADAgADeQADPQQ.webp)  
-![image](https://blog-image.cn-sy1.rains3.com/AgACAgEAAxkBAAIBeWp96s3ep1nxmEPBIwOQffmopBY1AAKtDGsb3zDwR3FkoWgalgaoAQADAgADeQADPQQ.webp)  
+![image](https://blog-image.cn-nb2.rains3.com/AgACAgEAAxkBAAIBfGp96uv6O6IT1pITVyOEYHr9wm0aAAKuDGsb3zDwR8HoS7HzHPDxAQADAgADeQADPQQ.webp)  
+![image](https://blog-image.cn-nb2.rains3.com/AgACAgEAAxkBAAIBeWp96s3ep1nxmEPBIwOQffmopBY1AAKtDGsb3zDwR3FkoWgalgaoAQADAgADeQADPQQ.webp)  
 这样就即实现了高效的加载，也不用担心自己的带宽不足，简直是一举两得
 
 ## 概括一下

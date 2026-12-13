@@ -24,7 +24,7 @@ pubDate: "2025-05-15"
 
 微软Todo是全平台的，包括网页端，所以非常易用
 
-![image](https://blog-image.cn-sy1.rains3.com/AgACAgEAAxkBAAPVanrxkjQVwGYLSzlfB8FWoK9fM0MAArUMaxvNBtlHAAF7ASw_FGz4AQADAgADdwADPQQ.webp)
+![image](https://blog-image.cn-nb2.rains3.com/AgACAgEAAxkBAAPVanrxkjQVwGYLSzlfB8FWoK9fM0MAArUMaxvNBtlHAAF7ASw_FGz4AQADAgADdwADPQQ.webp)
 
 ## 付诸实践
 
